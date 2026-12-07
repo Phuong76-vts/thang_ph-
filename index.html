@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Thí nghiệm ảo Acid – Base – Thang pH</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f5f7f5;
+        --surface: #ffffff;
+        --surface-2: #edf2ee;
+        --ink: #1d2620;
+        --muted: #5a685e;
+        --line: #d8e1da;
+        --accent: #0b7563;
+        --accent-soft: #e2f2ec;
+        --acid: #c93a1e;
+        --acid-soft: #fbe9e2;
+        --base: #1d5fc4;
+        --base-soft: #e4edfb;
+        --neutral: #3d9950;
+        --neutral-soft: #e6f3e4;
+        --warn-soft: #fdf3d8;
+        --warn-ink: #7a5b00;
+        --shadow: 0 1px 2px rgba(20, 40, 30, .06), 0 8px 24px rgba(20, 40, 30, .06);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1411;
+          --surface: #171d19;
+          --surface-2: #1f2822;
+          --ink: #e9efe9;
+          --muted: #a3b3a7;
+          --line: #2d3a31;
+          --accent: #3cc2a5;
+          --accent-soft: #14332b;
+          --acid: #ff8a70;
+          --acid-soft: #3a2019;
+          --base: #7db1ff;
+          --base-soft: #1b2c47;
+          --neutral: #7cc98a;
+          --neutral-soft: #1d3320;
+          --warn-soft: #38300f;
+          --warn-ink: #f0d67c;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 18px 64px; }
+      h1, h2, h3 { line-height: 1.25; margin: 0; }
+      p { margin: 0 0 12px; }
+      a { color: var(--accent); }
+      button { font-family: inherit; cursor: pointer; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.5rem; }
+
+      /* ---------- Header ---------- */
+      header.top { padding: 34px 0 8px; }
+      .crumb { color: var(--muted); font-size: .9rem; font-weight: 600; margin-bottom: 10px; }
+      h1.title { font-size: clamp(1.7rem, 4.6vw, 2.6rem); font-weight: 800; letter-spacing: -.01em; }
+      .subtitle { font-size: clamp(1rem, 2.4vw, 1.15rem); color: var(--muted); margin-top: 8px; max-width: 46em; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+      .chip {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        padding: 7px 14px; font-size: .88rem; font-weight: 600; box-shadow: var(--shadow);
+      }
+      .chip b { color: var(--accent); font-weight: 700; }
+
+      /* ---------- Nav ---------- */
+      nav.toc {
+        position: sticky; top: 0; z-index: 40; margin: 22px -18px 0; padding: 10px 18px;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+        display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      }
+      nav.toc::-webkit-scrollbar { display: none; }
+      nav.toc a {
+        white-space: nowrap; text-decoration: none; color: var(--ink); font-weight: 600; font-size: .9rem;
+        padding: 9px 13px; border-radius: 999px; border: 1px solid transparent;
+      }
+      nav.toc a:hover { border-color: var(--line); background: var(--surface); }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 44px; scroll-margin-top: 76px; }
+      .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+      .sec-num {
+        flex: 0 0 auto; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+        background: var(--accent); color: #fff; font-weight: 800; font-size: 1rem;
+      }
+      @media (prefers-color-scheme: dark) { .sec-num { color: #06231c; } }
+      .sec-head h2 { font-size: clamp(1.3rem, 3vw, 1.6rem); font-weight: 800; }
+      .sec-desc { color: var(--muted); max-width: 52em; margin-bottom: 18px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 22px;
+      }
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+
+      /* ---------- Định danh table ---------- */
+      table.meta { width: 100%; border-collapse: collapse; font-size: .95rem; }
+      table.meta th, table.meta td { text-align: left; padding: 9px 10px; vertical-align: top; border-bottom: 1px solid var(--line); }
+      table.meta th { width: 34%; color: var(--muted); font-weight: 600; }
+      table.meta tr:last-child th, table.meta tr:last-child td { border-bottom: none; }
+      ul.goals { margin: 0; padding-left: 20px; }
+      ul.goals li { margin-bottom: 9px; }
+      ul.goals li::marker { color: var(--accent); font-weight: 700; }
+      .note-box {
+        background: var(--warn-soft); color: var(--warn-ink); border-radius: 10px;
+        padding: 12px 16px; font-size: .93rem; margin-top: 14px;
+      }
+
+      /* ---------- Kiến thức ---------- */
+      .concept-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+      @media (max-width: 760px) { .concept-grid { grid-template-columns: 1fr; } }
+      .concept { border-radius: var(--radius); padding: 18px; border: 1px solid var(--line); }
+      .concept h3 { font-size: 1.05rem; margin-bottom: 8px; display: flex; align-items: center; gap: 9px; }
+      .concept p { font-size: .94rem; margin: 0; }
+      .dot { width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; }
+      .concept.acid { background: var(--acid-soft); } .concept.acid .dot { background: var(--acid); }
+      .concept.base { background: var(--base-soft); } .concept.base .dot { background: var(--base); }
+      .concept.neut { background: var(--neutral-soft); } .concept.neut .dot { background: var(--neutral); }
+      .formula { font-weight: 700; white-space: nowrap; }
+
+      .scale-wrap { margin: 6px 0 4px; }
+      .scale { display: flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+      .scale div {
+        flex: 1 1 0; height: 52px; display: flex; align-items: flex-end; justify-content: center;
+        padding-bottom: 5px; color: #fff; font-weight: 700; font-size: .82rem; text-shadow: 0 1px 3px rgba(0,0,0,.45);
+      }
+      .scale-zones { display: flex; margin-top: 8px; font-size: .88rem; font-weight: 600; }
+      .scale-zones .z-acid { flex: 7; color: var(--acid); }
+      .scale-zones .z-neut { flex: 1; text-align: center; color: var(--neutral); }
+      .scale-zones .z-base { flex: 7; text-align: right; color: var(--base); }
+      .scale-examples { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+
+      table.ind { width: 100%; border-collapse: collapse; font-size: .94rem; margin-top: 8px; }
+      table.ind th, table.ind td { border: 1px solid var(--line); padding: 9px 11px; text-align: left; }
+      table.ind thead th { background: var(--surface-2); font-weight: 700; }
+      .swatch { display: inline-block; width: 13px; height: 13px; border-radius: 4px; margin-right: 7px; vertical-align: -1px; border: 1px solid rgba(0,0,0,.15); }
+      .table-scroll { overflow-x: auto; }
+      @media (max-width: 560px) {
+        table.ind { font-size: .8rem; }
+        table.ind th, table.ind td { padding: 6px 6px; overflow-wrap: anywhere; }
+        .swatch { margin-right: 4px; }
+      }
+
+      /* ---------- Phòng thí nghiệm ảo ---------- */
+      .lab-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .tab-btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: .95rem; min-height: 44px;
+      }
+      .tab-btn[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .tab-btn[aria-selected="true"] { color: #06231c; } }
+      .lab-panel { display: none; }
+      .lab-panel.active { display: block; }
+      .lab-layout { display: grid; grid-template-columns: 300px 1fr 300px; gap: 18px; align-items: start; }
+      @media (max-width: 920px) { .lab-layout { grid-template-columns: 1fr 1fr; } .lab-stage-box { order: -1; grid-column: 1 / -1; } }
+      @media (max-width: 560px) { .lab-layout { grid-template-columns: 1fr; } }
+      .lab-box h3 { font-size: 1rem; margin-bottom: 10px; }
+      .sample-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .sample-btn {
+        text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 10px; padding: 9px 11px; font-size: .88rem; font-weight: 600; line-height: 1.35; min-height: 44px;
+      }
+      .sample-btn small { display: block; color: var(--muted); font-weight: 500; font-size: .76rem; margin-top: 2px; }
+      .sample-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+      .test-btns { display: grid; gap: 8px; }
+      .test-btn {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 10px;
+        padding: 10px 13px; font-weight: 700; font-size: .92rem; text-align: left; min-height: 46px;
+      }
+      .test-btn:hover { border-color: var(--accent); }
+      .test-btn:disabled { opacity: .55; cursor: wait; }
+      .stage {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius);
+        display: flex; flex-direction: column; align-items: center; padding: 14px 10px 10px; min-height: 320px;
+      }
+      .stage .stage-label { font-weight: 700; font-size: .95rem; margin-bottom: 4px; text-align: center; }
+      .stage svg { width: 210px; max-width: 70vw; height: auto; }
+      .glass-fill { fill: rgba(120, 160, 150, .10); }
+      .glass-line { fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; }
+      .tick { stroke: var(--muted); stroke-width: 1.4; opacity: .7; }
+      .liquid { transition: fill .6s ease; }
+      .strip { transition: transform .55s ease, fill .4s ease; }
+      .probe { transition: transform .55s ease; }
+      .probe-body { fill: #37414d; }
+      .probe-tip { fill: #9fb4c7; }
+      @media (prefers-color-scheme: dark) { .probe-body { fill: #aeb9c4; } .probe-tip { fill: #5d748c; } }
+      .drop { opacity: 0; }
+      .drop.falling { animation: dropfall .45s ease-in forwards; }
+      @keyframes dropfall { 0% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(58px); } }
+      .ph-display {
+        font-size: 2.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -.01em;
+        font-variant-numeric: tabular-nums;
+      }
+      .ph-display small { font-size: 1rem; color: var(--muted); font-weight: 600; }
+      .badge-env {
+        display: inline-block; border-radius: 999px; padding: 5px 14px; font-weight: 700; font-size: .9rem; margin: 8px 0;
+      }
+      .badge-env.acid { background: var(--acid-soft); color: var(--acid); }
+      .badge-env.base { background: var(--base-soft); color: var(--base); }
+      .badge-env.neutral { background: var(--neutral-soft); color: var(--neutral); }
+      .result-list { margin: 10px 0 0; padding: 0; list-style: none; font-size: .93rem; }
+      .result-list li { padding: 8px 0; border-top: 1px dashed var(--line); }
+      .result-list li b { display: block; font-size: .82rem; color: var(--muted); text-transform: none; letter-spacing: 0; }
+      .btn {
+        border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 10px;
+        padding: 10px 18px; font-weight: 700; font-size: .95rem; min-height: 46px;
+      }
+      @media (prefers-color-scheme: dark) { .btn { color: #06231c; } }
+      .btn.ghost { background: transparent; color: var(--accent); }
+      .btn:disabled { opacity: .45; cursor: not-allowed; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+      .toggle-row { display: flex; gap: 8px; margin-bottom: 14px; }
+      .toggle-row .tab-btn { flex: 1; }
+      .log-list { margin: 12px 0 0; padding-left: 20px; font-size: .93rem; }
+      .log-list li { margin-bottom: 5px; }
+      .curve-box { margin-top: 6px; }
+      .curve-box svg { width: 100%; height: auto; }
+      .axis-text { font-size: 10px; fill: var(--muted); font-weight: 600; }
+      .curve-line { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+      .curve-dot { fill: var(--acid); stroke: var(--surface); stroke-width: 2; }
+      .curve-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+      .progress-line { font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+      td.done { font-weight: 600; }
+      td.empty { color: var(--muted); }
+
+      /* ---------- Embed / video / link cards ---------- */
+      .embed {
+        position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line);
+        background: #000; aspect-ratio: 16 / 10;
+      }
+      .embed.tall { aspect-ratio: 4 / 3.1; }
+      .embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .task-list { margin: 14px 0 0; padding-left: 20px; }
+      .task-list li { margin-bottom: 8px; }
+      .link-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 700px) { .link-cards { grid-template-columns: 1fr; } }
+      .link-card {
+        display: block; text-decoration: none; color: var(--ink); background: var(--surface);
+        border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px;
+      }
+      .link-card:hover { border-color: var(--accent); }
+      .link-card h3 { font-size: 1.02rem; margin-bottom: 6px; color: var(--accent); }
+      .link-card p { font-size: .92rem; color: var(--muted); margin: 0; }
+      .link-card .go { display: inline-block; margin-top: 10px; font-weight: 700; color: var(--accent); font-size: .9rem; }
+
+      /* ---------- Quiz ---------- */
+      .quiz-q { border-top: 1px solid var(--line); padding: 18px 0 6px; }
+      .quiz-q:first-of-type { border-top: none; padding-top: 4px; }
+      .quiz-q h3 { font-size: 1rem; margin-bottom: 12px; }
+      .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      @media (max-width: 560px) { .quiz-opts { grid-template-columns: 1fr; } }
+      .quiz-opt {
+        text-align: left; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 10px; padding: 11px 14px; font-size: .94rem; font-weight: 600; min-height: 46px;
+      }
+      .quiz-opt:hover:not(:disabled) { border-color: var(--accent); }
+      .quiz-opt.correct { border-color: var(--neutral); background: var(--neutral-soft); box-shadow: inset 0 0 0 1px var(--neutral); }
+      .quiz-opt.wrong { border-color: var(--acid); background: var(--acid-soft); box-shadow: inset 0 0 0 1px var(--acid); }
+      .quiz-opt:disabled { cursor: default; opacity: .92; }
+      .quiz-exp { display: none; margin-top: 10px; font-size: .92rem; background: var(--surface-2); border-radius: 10px; padding: 10px 14px; }
+      .quiz-exp.show { display: block; }
+      .quiz-score { font-weight: 800; font-size: 1.05rem; margin: 6px 0 14px; }
+      .quiz-final { display: none; margin-top: 16px; border-radius: 10px; padding: 14px 16px; background: var(--accent-soft); font-weight: 600; }
+      .quiz-final.show { display: block; }
+
+      /* ---------- Hướng dẫn / nguồn ---------- */
+      .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      @media (max-width: 820px) { .guide-grid { grid-template-columns: 1fr; } }
+      .guide-grid .card h3 { margin-bottom: 10px; font-size: 1.02rem; }
+      .guide-grid ul { margin: 0; padding-left: 19px; font-size: .94rem; }
+      .guide-grid li { margin-bottom: 8px; }
+      .src-list { margin: 0; padding-left: 20px; }
+      .src-list li { margin-bottom: 10px; }
+      footer { margin-top: 52px; border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: .9rem; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <p class="crumb">Học liệu số dùng chung · Môn Khoa học tự nhiên · Lớp 8</p>
+        <h1 class="title">Thí nghiệm ảo Acid – Base – Thang pH</h1>
+        <p class="subtitle">Học liệu tương tác và mô phỏng: học sinh trực tiếp thao tác thí nghiệm ảo — đo pH, thử chất chỉ thị, pha loãng và trung hoà — quan sát hiện tượng và rút ra kết luận, thay thế và bổ trợ cho thí nghiệm thật với hoá chất ăn mòn trong phòng thực hành.</p>
+        <div class="chips">
+          <span class="chip">Nhóm giáo viên: <b>Lê Minh Khuê - Nguyễn Thị Sự</b></span>
+          <span class="chip">Đơn vị: <b>Trường THCS Võ Thị Sáu, Hải Phòng</b></span>
+          <span class="chip">Loại học liệu: <b>Tương tác và mô phỏng (2.3)</b></span>
+          <span class="chip">Năm học: <b>2026 – 2027</b></span>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Mục lục">
+        <a href="#dinh-danh">Thông tin học liệu</a>
+        <a href="#kien-thuc">Kiến thức cốt lõi</a>
+        <a href="#phong-lab">Phòng thí nghiệm ảo</a>
+        <a href="#phet">Mô phỏng PhET</a>
+        <a href="#video">Video thí nghiệm</a>
+        <a href="#luyen-tap">Luyện tập</a>
+        <a href="#huong-dan">Hướng dẫn khai thác</a>
+        <a href="#nguon">Nguồn &amp; bản quyền</a>
+      </nav>
+
+      <!-- ============ 1. THÔNG TIN HỌC LIỆU ============ -->
+      <section id="dinh-danh">
+        <div class="sec-head"><span class="sec-num">1</span><h2>Thông tin học liệu</h2></div>
+        <div class="grid-2">
+          <div class="card">
+            <table class="meta">
+              <tr><th>Tên học liệu</th><td>Thí nghiệm ảo Acid – Base – Thang pH</td></tr>
+              <tr><th>Loại học liệu</th><td>Học liệu tương tác và mô phỏng (mục 2.3)</td></tr>
+              <tr><th>Môn học / cấp / lớp</th><td>Khoa học tự nhiên — THCS — Lớp 8</td></tr>
+              <tr><th>Chủ đề, bài học</th><td>Chủ đề Acid – Base – Thang pH (các bài: Acid; Base; Thang pH)</td></tr>
+              <tr><th>Nhóm giáo viên</th><td>Lê Minh Khuê - Nguyễn Thị Sự</td></tr>
+              <tr><th>Đơn vị</th><td>Trường THCS Võ Thị Sáu, phường An Biên, thành phố Hải Phòng</td></tr>
+              <tr><th>Đối tượng sử dụng</th><td>Học sinh lớp 8; giáo viên môn Khoa học tự nhiên</td></tr>
+              <tr><th>Căn cứ xây dựng</th><td>Công văn số 5158/SGDĐT-GDTrH ngày 15/8/2026 của Sở Giáo dục và Đào tạo Hải Phòng về hướng dẫn xây dựng học liệu số dùng chung năm học 2026–2027</td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:10px;">Mục đích sử dụng</h3>
+            <p>Hỗ trợ dạy và học các bài Acid, Base và Thang pH: học sinh được thao tác thí nghiệm nhiều lần trong môi trường an toàn, không dùng hoá chất thật; giáo viên dùng để minh họa trên lớp, tổ chức hoạt động nhóm hoặc giao cho học sinh tự học, tự luyện ở nhà.</p>
+            <h3 style="margin:16px 0 10px;">Yêu cầu cần đạt</h3>
+            <ul class="goals">
+              <li>Nêu được khái niệm acid, base; nhận biết được một số acid, base thông dụng trong đời sống (giấm ăn, nước chanh, nước vôi trong, xà phòng…).</li>
+              <li>Trình bày được tính chất của dung dịch acid, base qua sự đổi màu chất chỉ thị: quỳ tím, phenolphtalein, giấy pH.</li>
+              <li>Nêu được thang pH (từ 0 đến 14) và ý nghĩa của giá trị pH trong việc xác định môi trường của dung dịch.</li>
+              <li>Thực hiện được thí nghiệm xác định pH của một số dung dịch, thí nghiệm pha loãng và phản ứng trung hoà; quan sát, ghi chép và rút ra kết luận.</li>
+              <li>Vận dụng kiến thức về pH để giải thích hiện tượng thực tiễn: bón vôi khử chua cho đất, vai trò của acid trong dạ dày, tác hại của mưa acid.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2. KIẾN THỨC CỐT LÕI ============ -->
+      <section id="kien-thuc">
+        <div class="sec-head"><span class="sec-num">2</span><h2>Kiến thức cốt lõi</h2></div>
+        <p class="sec-desc">Tóm tắt những nội dung cần nắm trước khi vào phòng thí nghiệm ảo. Mở sách giáo khoa Khoa học tự nhiên 8, các bài Acid, Base và Thang pH để đối chiếu chi tiết.</p>
+
+        <div class="concept-grid">
+          <div class="concept acid">
+            <h3><span class="dot"></span>Acid</h3>
+            <p>Dung dịch acid làm <b>quỳ tím chuyển sang màu đỏ</b>. Ví dụ: hydrochloric acid (HCl) trong phòng thí nghiệm và trong dịch vị dạ dày; acetic acid trong giấm ăn; citric acid trong quả chanh.</p>
+          </div>
+          <div class="concept base">
+            <h3><span class="dot"></span>Base</h3>
+            <p>Dung dịch base (dung dịch kiềm) làm <b>quỳ tím chuyển sang màu xanh</b>, làm <b>phenolphtalein chuyển sang màu hồng</b>. Ví dụ: sodium hydroxide (NaOH), nước vôi trong Ca(OH)<sub>2</sub>.</p>
+          </div>
+          <div class="concept neut">
+            <h3><span class="dot"></span>Phản ứng trung hoà</h3>
+            <p>Acid tác dụng với base tạo thành muối và nước:<br /><span class="formula">HCl + NaOH → NaCl + H<sub>2</sub>O</span><br />Ứng dụng: bón vôi khử chua đất, thuốc chữa đau dạ dày do thừa acid.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Thang pH — thước đo độ acid, base của dung dịch</h3>
+          <div class="scale-wrap">
+            <div class="scale" id="phScaleBar" aria-label="Thang pH từ 0 đến 14"></div>
+            <div class="scale-zones">
+              <span class="z-acid">Môi trường acid (pH &lt; 7)</span>
+              <span class="z-neut">Trung tính</span>
+              <span class="z-base">Môi trường base (pH &gt; 7)</span>
+            </div>
+            <p class="scale-examples">Ví dụ: nước chanh pH ≈ 2 · cà phê pH ≈ 5 · nước tinh khiết pH = 7 · nước xà phòng pH ≈ 10 · nước vôi trong pH ≈ 12. Giá trị pH càng nhỏ, tính acid càng mạnh; pH càng lớn, tính base càng mạnh.</p>
+          </div>
+
+          <h3 style="margin:20px 0 6px;">Sự đổi màu của chất chỉ thị theo môi trường</h3>
+          <div class="table-scroll">
+            <table class="ind">
+              <thead>
+                <tr><th>Chất chỉ thị</th><th>Môi trường acid</th><th>Môi trường trung tính</th><th>Môi trường base</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>Quỳ tím</b></td>
+                  <td><span class="swatch" style="background:#d63a2a"></span>Chuyển sang màu đỏ</td>
+                  <td><span class="swatch" style="background:#7d4fa6"></span>Không đổi màu (tím)</td>
+                  <td><span class="swatch" style="background:#2057c9"></span>Chuyển sang màu xanh</td>
+                </tr>
+                <tr>
+                  <td><b>Phenolphtalein</b></td>
+                  <td><span class="swatch" style="background:#f4f6f4"></span>Không màu</td>
+                  <td><span class="swatch" style="background:#f4f6f4"></span>Không màu</td>
+                  <td><span class="swatch" style="background:#ef6ea4"></span>Chuyển sang màu hồng</td>
+                </tr>
+                <tr>
+                  <td><b>Giấy pH (chỉ thị vạn năng)</b></td>
+                  <td><span class="swatch" style="background:#f08c00"></span>Đỏ → cam → vàng</td>
+                  <td><span class="swatch" style="background:#43a047"></span>Xanh lá (pH = 7)</td>
+                  <td><span class="swatch" style="background:#5e35b1"></span>Xanh dương → tím</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note-box"><b>Lưu ý an toàn:</b> Trong phòng thí nghiệm thật, tuyệt đối không nếm, không ngửi trực tiếp hoá chất; acid và base đậm đặc gây bỏng, ăn mòn. Thí nghiệm ảo trong trang này giúp em luyện tập an toàn trước khi thao tác thật.</div>
+        </div>
+      </section>
+
+      <!-- ============ 3. PHÒNG THÍ NGHIỆM ẢO ============ -->
+      <section id="phong-lab">
+        <div class="sec-head"><span class="sec-num">3</span><h2>Phòng thí nghiệm ảo</h2></div>
+        <p class="sec-desc">Ba trạm thí nghiệm để em trực tiếp thao tác, thay đổi điều kiện, quan sát hiện tượng và nhận phản hồi ngay. Thực hiện lần lượt từ Trạm 1 đến Trạm 3 và ghi kết quả vào phiếu quan sát ở cuối mục.</p>
+
+        <div class="lab-tabs" role="tablist" aria-label="Các trạm thí nghiệm">
+          <button class="tab-btn" role="tab" aria-selected="true" data-tab="tram1">Trạm 1 · Nhận biết môi trường</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tram2">Trạm 2 · Pha loãng dung dịch</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="tram3">Trạm 3 · Phản ứng trung hoà</button>
+        </div>
+
+        <!-- ===== TRẠM 1 ===== -->
+        <div class="lab-panel active" id="panel-tram1" role="tabpanel">
+          <div class="card">
+            <div class="lab-layout">
+              <div class="lab-box">
+                <h3>Bước 1 · Chọn mẫu thử</h3>
+                <div class="sample-grid" id="sampleGrid"></div>
+                <p style="margin-top:12px; font-size:.88rem; color:var(--muted);">Giá trị pH của các mẫu là giá trị gần đúng ở điều kiện thường, dùng trong dạy học.</p>
+              </div>
+
+              <div class="lab-box lab-stage-box">
+                <div class="stage">
+                  <div class="stage-label" id="stageLabel1">Cốc đựng: Nước tinh khiết</div>
+                  <svg viewBox="0 0 220 250" role="img" aria-label="Cốc thí nghiệm ảo">
+                    <path id="liq1" class="liquid" d="M64.5 92 L77.5 222 Q78.5 232 90 232 L130 232 Q141.5 232 142.5 222 L155.5 92 Z" fill="#eef6f8" />
+                    <rect id="strip1" class="strip" x="99" y="-66" width="19" height="106" rx="4" fill="#7d4fa6" stroke="rgba(0,0,0,.18)" />
+                    <g id="probe1" class="probe" style="transform: translateY(-58px);">
+                      <rect class="probe-body" x="152" y="8" width="15" height="64" rx="5" />
+                      <rect class="probe-tip" x="158" y="72" width="3.5" height="58" />
+                    </g>
+                    <g id="dropper1" style="opacity:0; transition:opacity .3s;">
+                      <circle cx="66" cy="16" r="8" fill="#37414d" />
+                      <path d="M61 22 L63.5 62 Q66 68 68.5 62 L71 22 Z" fill="#9fb4c7" />
+                      <circle id="drop1" class="drop" cx="66" cy="76" r="4.5" fill="#7d4fa6" />
+                    </g>
+                    <path class="glass-fill" d="M58 26 L74 226 Q75.5 240 90 240 L130 240 Q144.5 240 146 226 L162 26 Z" />
+                    <path class="glass-line" d="M58 26 L74 226 Q75.5 240 90 240 L130 240 Q144.5 240 146 226 L162 26" />
+                    <line class="tick" x1="146" y1="120" x2="152.5" y2="120" />
+                    <line class="tick" x1="143.5" y1="160" x2="150" y2="160" />
+                    <line class="tick" x1="141" y1="200" x2="147.5" y2="200" />
+                  </svg>
+                  <p style="font-size:.85rem; color:var(--muted); margin:6px 0 2px; text-align:center;">Cốc thuỷ tinh 250 mL · mẫu thử 100 mL</p>
+                </div>
+              </div>
+
+              <div class="lab-box">
+                <h3>Bước 2 · Chọn phép thử</h3>
+                <div class="test-btns">
+                  <button class="test-btn" data-test="meter">Đo pH bằng máy đo pH</button>
+                  <button class="test-btn" data-test="litmus">Nhúng giấy quỳ tím</button>
+                  <button class="test-btn" data-test="phenol">Nhỏ phenolphtalein</button>
+                  <button class="test-btn" data-test="universal">Nhỏ chỉ thị vạn năng</button>
+                </div>
+                <h3 style="margin-top:18px;">Bước 3 · Quan sát kết quả</h3>
+                <div class="ph-display"><small>pH&nbsp;</small><span id="phVal1">—</span></div>
+                <span class="badge-env neutral" id="badge1" style="display:none;"></span>
+                <ul class="result-list">
+                  <li><b>Giấy quỳ tím</b><span id="resQuy">Chưa thử</span></li>
+                  <li><b>Phenolphtalein</b><span id="resPhen">Chưa thử</span></li>
+                  <li><b>Chỉ thị vạn năng</b><span id="resUni">Chưa thử</span></li>
+                </ul>
+                <p id="concl1" style="margin-top:12px; font-weight:600;">Hãy chọn một mẫu thử rồi thực hiện phép thử để kết luận môi trường của mẫu.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TRẠM 2 ===== -->
+        <div class="lab-panel" id="panel-tram2" role="tabpanel">
+          <div class="card">
+            <p style="margin-bottom:16px;"><b>Thí nghiệm:</b> Pha loãng dần một dung dịch acid (hoặc base) bằng nước cất. Mỗi lần thêm nước, thể tích dung dịch tăng lên 10 lần. Theo em, pH thay đổi thế nào? Pha loãng mãi có biến acid thành base được không? Hãy thao tác để kiểm chứng.</p>
+            <div class="lab-layout">
+              <div class="lab-box">
+                <h3>Chọn dung dịch ban đầu</h3>
+                <div class="toggle-row">
+                  <button class="tab-btn" id="btnAcid2" aria-selected="true">HCl — pH = 1</button>
+                  <button class="tab-btn" id="btnBase2" aria-selected="false">NaOH — pH = 13</button>
+                </div>
+                <div class="btn-row" style="margin-top:0;">
+                  <button class="btn" id="btnDilute">Thêm nước cất (pha loãng ×10)</button>
+                  <button class="btn ghost" id="btnReset2">Làm lại</button>
+                </div>
+                <ul class="log-list" id="log2"></ul>
+              </div>
+
+              <div class="lab-box lab-stage-box">
+                <div class="stage">
+                  <div class="stage-label" id="stageLabel2">Dung dịch HCl loãng — có chỉ thị vạn năng</div>
+                  <svg viewBox="0 0 220 250" role="img" aria-label="Cốc dung dịch đang pha loãng">
+                    <g id="liqG2" style="transform-origin:110px 232px; transition:transform .6s ease;">
+                      <path id="liq2" class="liquid" d="M64.5 92 L77.5 222 Q78.5 232 90 232 L130 232 Q141.5 232 142.5 222 L155.5 92 Z" fill="#da291c" />
+                    </g>
+                    <path class="glass-fill" d="M58 26 L74 226 Q75.5 240 90 240 L130 240 Q144.5 240 146 226 L162 26 Z" />
+                    <path class="glass-line" d="M58 26 L74 226 Q75.5 240 90 240 L130 240 Q144.5 240 146 226 L162 26" />
+                    <line class="tick" x1="146" y1="120" x2="152.5" y2="120" />
+                    <line class="tick" x1="143.5" y1="160" x2="150" y2="160" />
+                    <line class="tick" x1="141" y1="200" x2="147.5" y2="200" />
+                  </svg>
+                  <p style="font-size:.85rem; color:var(--muted); margin:6px 0 2px; text-align:center;">Màu trong cốc là màu của chỉ thị vạn năng ở pH tương ứng</p>
+                </div>
+              </div>
+
+              <div class="lab-box">
+                <h3>Kết quả</h3>
+                <div class="ph-display"><small>pH&nbsp;</small><span id="phVal2">1,0</span></div>
+                <span class="badge-env acid" id="badge2">Môi trường acid</span>
+                <ul class="result-list">
+                  <li><b>Số lần pha loãng</b><span id="steps2">0 lần</span></li>
+                  <li><b id="concLabel2">Nồng độ ion H⁺</b><span id="conc2">10⁻¹ mol/L</span></li>
+                </ul>
+                <p id="note2" style="margin-top:12px; font-weight:600;">Mỗi lần pha loãng 10 lần, nồng độ ion H⁺ giảm 10 lần nên pH tăng thêm 1.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TRẠM 3 ===== -->
+        <div class="lab-panel" id="panel-tram3" role="tabpanel">
+          <div class="card">
+            <p style="margin-bottom:16px;"><b>Thí nghiệm:</b> Cốc chứa 25 mL dung dịch HCl loãng đã nhỏ sẵn vài giọt phenolphtalein. Nhỏ từ từ dung dịch NaOH từ buret vào cốc, theo dõi pH và màu dung dịch. Tìm thời điểm dung dịch vừa trung tính — đó là <b>điểm tương đương</b> của phản ứng trung hoà: <span class="formula">HCl + NaOH → NaCl + H<sub>2</sub>O</span>.</p>
+            <div class="lab-layout">
+              <div class="lab-box">
+                <h3>Thao tác</h3>
+                <div class="btn-row" style="margin-top:0;">
+                  <button class="btn" id="btnDrop">Nhỏ 1 giọt NaOH</button>
+                  <button class="btn ghost" id="btnReset3">Làm lại</button>
+                </div>
+                <ul class="result-list">
+                  <li><b>Số giọt NaOH đã nhỏ</b><span id="drops3">0 giọt</span></li>
+                  <li><b>Hiện tượng phenolphtalein</b><span id="phen3">Không màu (môi trường acid)</span></li>
+                </ul>
+                <p style="margin-top:12px; font-size:.9rem; color:var(--muted);">Gợi ý: nhỏ chậm khi pH gần 7 — chỉ cần dư một giọt NaOH, pH cũng tăng vọt và phenolphtalein chuyển hồng.</p>
+              </div>
+
+              <div class="lab-box lab-stage-box">
+                <div class="stage">
+                  <div class="stage-label">Buret đựng dung dịch NaOH — cốc đựng HCl + phenolphtalein</div>
+                  <svg viewBox="0 0 220 250" role="img" aria-label="Buret nhỏ NaOH vào cốc HCl">
+                    <rect x="86" y="2" width="48" height="7" rx="3" fill="#37414d" />
+                    <rect x="100" y="6" width="20" height="88" fill="rgba(120,160,150,.12)" stroke="#8fa5ad" stroke-width="1.6" />
+                    <rect x="103" y="34" width="14" height="57" fill="#bcd7f5" />
+                    <path d="M104 94 L110 110 L116 94 Z" fill="#8fa5ad" />
+                    <circle id="drop3" class="drop" cx="110" cy="116" r="4" fill="#5b93e6" />
+                    <path id="liq3" class="liquid" d="M64.5 168 L77.5 228 Q78.5 236 90 236 L130 236 Q141.5 236 142.5 228 L155.5 168 Z" fill="#da291c" />
+                    <path class="glass-fill" d="M58 118 L74 232 Q75.5 244 90 244 L130 244 Q144.5 244 146 232 L162 118 Z" />
+                    <path class="glass-line" d="M58 118 L74 232 Q75.5 244 90 244 L130 244 Q144.5 244 146 232 L162 118" />
+                  </svg>
+                  <p style="font-size:.85rem; color:var(--muted); margin:6px 0 2px; text-align:center;">Màu dung dịch theo chỉ thị vạn năng; phenolphtalein chuyển hồng khi pH ≥ 8,2</p>
+                </div>
+              </div>
+
+              <div class="lab-box">
+                <h3>Theo dõi pH</h3>
+                <div class="ph-display"><small>pH&nbsp;</small><span id="phVal3">1,0</span></div>
+                <span class="badge-env acid" id="badge3">Môi trường acid</span>
+                <p id="msg3" style="margin-top:10px; font-weight:600;">Dung dịch đang có tính acid. Hãy nhỏ dần NaOH.</p>
+                <div class="curve-box">
+                  <svg viewBox="0 0 300 190" role="img" aria-label="Đồ thị pH theo số giọt NaOH">
+                    <line class="curve-grid" x1="34" y1="88" x2="292" y2="88" />
+                    <line class="curve-grid" x1="163" y1="10" x2="163" y2="168" />
+                    <polyline id="curvePath" class="curve-line" points="" />
+                    <circle id="curveDot" class="curve-dot" cx="34" cy="157" r="5" />
+                    <text class="axis-text" x="6" y="172">0</text>
+                    <text class="axis-text" x="6" y="92">7</text>
+                    <text class="axis-text" x="2" y="16">14</text>
+                    <text class="axis-text" x="30" y="184">0</text>
+                    <text class="axis-text" x="156" y="184">10</text>
+                    <text class="axis-text" x="282" y="184">20</text>
+                    <text class="axis-text" x="212" y="184">giọt NaOH →</text>
+                    <text class="axis-text" x="6" y="30" transform="rotate(-90 12 100)"></text>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== PHIẾU QUAN SÁT ===== -->
+        <div class="card" style="margin-top:18px;">
+          <h3 style="margin-bottom:6px;">Phiếu quan sát — Trạm 1: Nhận biết môi trường</h3>
+          <p class="progress-line" id="obsProgress">Đã ghi nhận: 0 / 11 mẫu thử</p>
+          <p style="font-size:.93rem;">Bảng tự động ghi lại kết quả mỗi khi em thực hiện phép thử ở Trạm 1. <b>Nhiệm vụ:</b> thử ít nhất 6 mẫu, trong đó có cả mẫu thuộc môi trường acid, môi trường base và môi trường trung tính; sau đó viết kết luận chung: <i>dựa vào dấu hiệu nào để nhận biết môi trường của một dung dịch?</i></p>
+          <div class="table-scroll">
+            <table class="ind">
+              <thead>
+                <tr><th>Mẫu thử</th><th>pH đo được</th><th>Quỳ tím</th><th>Phenolphtalein</th><th>Kết luận môi trường</th></tr>
+              </thead>
+              <tbody id="obsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 4. PHET ============ -->
+      <section id="phet">
+        <div class="sec-head"><span class="sec-num">4</span><h2>Khám phá thêm với mô phỏng PhET</h2></div>
+        <p class="sec-desc">Mô phỏng “Thang đo pH” (pH Scale) của PhET — Đại học Colorado Boulder (Hoa Kỳ), giao diện tiếng Việt. Em có thể đo pH của nhiều chất trong đời sống, xem số ion H<sub>3</sub>O<sup>+</sup> và OH<sup>−</sup> ở cấp độ vi mô, và tự pha chế dung dịch theo pH mong muốn. Mô phỏng tải trực tuyến nên cần có kết nối Internet.</p>
+        <div class="embed tall">
+          <iframe src="https://phet.colorado.edu/sims/html/ph-scale/latest/ph-scale_vi.html" title="Mô phỏng PhET: Thang đo pH" loading="lazy" allowfullscreen></iframe>
+        </div>
+        <div class="btn-row">
+          <a class="btn" href="https://phet.colorado.edu/sims/html/ph-scale/latest/ph-scale_vi.html" target="_blank" rel="noopener" style="text-decoration:none; display:inline-flex; align-items:center;">Mở mô phỏng PhET ở thẻ mới</a>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3>Nhiệm vụ khám phá với PhET</h3>
+          <ol class="task-list">
+            <li>Ở màn hình <b>“Vĩ mô” (Macro)</b>, lần lượt đo pH của cà phê, nước, xà phòng tay và chất tẩy rửa. Sắp xếp các chất theo chiều pH tăng dần và cho biết chất nào là acid, chất nào là base.</li>
+            <li>Chọn một dung dịch acid, thêm dần nước vào cốc. pH thay đổi như thế nào? Làm tương tự với một dung dịch base và so sánh — kết quả có giống Trạm 2 không?</li>
+            <li>Ở màn hình <b>“Dung dịch của tôi” (My Solution)</b>, hãy tự tạo một dung dịch có pH = 4 và một dung dịch có pH = 10. Muốn pH thay đổi, em đã thay đổi đại lượng nào?</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ============ 5. VIDEO ============ -->
+      <section id="video">
+        <div class="sec-head"><span class="sec-num">5</span><h2>Video thí nghiệm</h2></div>
+        <p class="sec-desc">Xem video bài học về base và thang pH (Khoa học tự nhiên 8 — bộ sách Kết nối tri thức với cuộc sống, Bài 9), trong đó có thí nghiệm thật với dung dịch NaOH, giấy quỳ tím, phenolphtalein và dung dịch HCl. So sánh hiện tượng trong video với kết quả em vừa làm ở Trạm 1 và Trạm 3.</p>
+        <div class="embed">
+          <iframe src="https://www.youtube-nocookie.com/embed/yL9p7uI2O9s?enablejsapi=1" title="Video bài học Bài 9: Base. Thang pH — KHTN 8" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3>Câu hỏi quan sát khi xem video</h3>
+          <ol class="task-list">
+            <li>Nhỏ dung dịch NaOH lên giấy quỳ tím và vào dung dịch phenolphtalein: hiện tượng gì xảy ra? Kết luận gì về tính chất của dung dịch base?</li>
+            <li>Khi nhỏ từ từ dung dịch HCl vào hỗn hợp NaOH + phenolphtalein, màu hồng biến đổi thế nào? Hiện tượng đó chứng tỏ điều gì?</li>
+            <li>Người ta xác định pH của các dung dịch trong video bằng cách nào? Giá trị pH đọc được cho biết điều gì về dung dịch?</li>
+          </ol>
+          <p style="margin-top:12px; font-size:.93rem;">Nếu lớp học dùng bộ sách Cánh Diều, xem thêm bài giảng <a href="https://Vietjack.com/khoa-hoc-tu-nhien-8-cd/bai-10-thang-ph.jsp" target="_blank" rel="noopener">Bài 10: Thang pH — Khoa học tự nhiên 8 (Cánh Diều) trên VietJack</a>.</p>
+        </div>
+      </section>
+
+      <!-- ============ 6. LUYỆN TẬP ============ -->
+      <section id="luyen-tap">
+        <div class="sec-head"><span class="sec-num">6</span><h2>Luyện tập và củng cố</h2></div>
+        <p class="sec-desc">Chơi trò chơi khởi động và luyện tập trên Wordwall (các hoạt động do giáo viên chia sẻ công khai), sau đó tự kiểm tra bằng bài trắc nghiệm ngay trong trang — mỗi câu đều có phản hồi và giải thích ngay khi chọn đáp án.</p>
+
+        <div class="link-cards">
+          <a class="link-card" href="https://wordwall.net/resource/104999799/khtn/c%C3%A2u-h%E1%BB%8Fi-kh%E1%BB%9Fi-%C4%91%E1%BB%99ng" target="_blank" rel="noopener">
+            <h3>Wordwall · Câu hỏi khởi động — Vòng quay thang pH</h3>
+            <p>Quay vòng quay và trả lời nhanh các câu hỏi về thang pH, sự đổi màu của quỳ tím và môi trường của dung dịch. Phù hợp cho phần khởi động đầu giờ.</p>
+            <span class="go">Mở hoạt động trên Wordwall →</span>
+          </a>
+          <a class="link-card" href="https://wordwall.net/resource/104285667/%C4%91%E1%BA%A5u-tr%C6%B0%E1%BB%9Dng-ph" target="_blank" rel="noopener">
+            <h3>Wordwall · Đấu trường pH — Quiz</h3>
+            <p>Bộ câu hỏi trắc nghiệm về giá trị pH trong cơ thể và đời sống: máu, dạ dày, nước lọc, đất trồng và mưa acid. Phù hợp cho phần luyện tập, vận dụng cuối giờ.</p>
+            <span class="go">Mở hoạt động trên Wordwall →</span>
+          </a>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <h3 style="margin-bottom:4px;">Tự kiểm tra: Acid – Base – Thang pH (8 câu)</h3>
+          <p class="quiz-score" id="quizScore">Đã trả lời: 0 / 8 câu · Đúng: 0 câu</p>
+          <div id="quizBox"></div>
+          <div class="quiz-final" id="quizFinal"></div>
+          <div class="btn-row">
+            <button class="btn ghost" id="btnQuizReset">Làm lại bài tự kiểm tra</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 7. HƯỚNG DẪN KHAI THÁC ============ -->
+      <section id="huong-dan">
+        <div class="sec-head"><span class="sec-num">7</span><h2>Hướng dẫn khai thác</h2></div>
+        <div class="guide-grid">
+          <div class="card">
+            <h3>Đối với giáo viên</h3>
+            <ul>
+              <li>Gợi ý tiến trình 1 tiết (45 phút): Khởi động bằng Wordwall (5′) → Kiến thức cốt lõi và Trạm 1 theo hướng dẫn của giáo viên (15′) → Học sinh làm việc nhóm với Trạm 2, Trạm 3 và phiếu quan sát (12′) → Mở rộng bằng mô phỏng PhET (5′) → Tự kiểm tra và vận dụng (5′) → Nhận xét, dặn dò (3′).</li>
+              <li>Dùng Trạm 1–3 để thay thế thí nghiệm thật khi thiếu hoá chất, thiết bị, hoặc cho học sinh luyện tập lại nhiều lần trước và sau giờ thực hành thật.</li>
+              <li>Thu phiếu quan sát (chụp ảnh màn hình hoặc chép lại) làm minh chứng đánh giá thường xuyên cho hoạt động thực hành.</li>
+              <li>Có thể thay hai liên kết Wordwall bằng hoạt động Wordwall của chính lớp mình nếu đã có.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Đối với học sinh</h3>
+            <ul>
+              <li>Đọc mục Kiến thức cốt lõi, sau đó thao tác theo thứ tự Trạm 1 → Trạm 2 → Trạm 3; mỗi phép thử đều phải quan sát hiện tượng rồi mới xem kết luận.</li>
+              <li>Hoàn thành nhiệm vụ trong phiếu quan sát: thử ít nhất 6 mẫu thuộc đủ 3 loại môi trường.</li>
+              <li>Hoàn thành 3 nhiệm vụ khám phá với PhET và trả lời 3 câu hỏi quan sát khi xem video.</li>
+              <li>Làm bài tự kiểm tra ở mục Luyện tập; câu nào sai, đọc kỹ phần giải thích và quay lại trạm thí nghiệm tương ứng để thử lại.</li>
+              <li>Học liệu dùng được trên điện thoại, máy tính bảng và máy tính để tự học ở nhà.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Điều kiện kỹ thuật</h3>
+            <ul>
+              <li>Thiết bị: máy tính, máy tính bảng hoặc điện thoại thông minh có trình duyệt web hiện đại (Chrome, Edge, Firefox, Safari); trên lớp có thể trình chiếu bằng máy chiếu hoặc TV.</li>
+              <li>Phần thí nghiệm ảo, phiếu quan sát và bài tự kiểm tra chạy trực tiếp trong trang, không cần cài đặt thêm phần mềm.</li>
+              <li>Mô phỏng PhET và video YouTube tải trực tuyến, cần có kết nối Internet khi sử dụng hai mục này.</li>
+              <li>Không yêu cầu đăng nhập, không thu thập thông tin cá nhân của học sinh.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 8. NGUỒN & BẢN QUYỀN ============ -->
+      <section id="nguon">
+        <div class="sec-head"><span class="sec-num">8</span><h2>Nguồn tài liệu và bản quyền</h2></div>
+        <div class="card">
+          <ul class="src-list">
+            <li><b>Nội dung kiến thức và yêu cầu cần đạt:</b> Chương trình giáo dục phổ thông 2018, môn Khoa học tự nhiên; Sách giáo khoa Khoa học tự nhiên 8 — các bài Acid, Base, Thang pH.</li>
+            <li><b>Mô phỏng PhET “Thang đo pH” (pH Scale):</b> PhET Interactive Simulations, Đại học Colorado Boulder (Hoa Kỳ), cấp phép theo CC BY 4.0 — trang web: phet.colorado.edu. Học liệu này nhúng trực tiếp mô phỏng gốc, không sao chép hay chỉnh sửa nội dung mô phỏng.</li>
+            <li><b>Video bài học Bài 9 “Base. Thang pH”:</b> nhúng từ YouTube theo cơ chế nhúng công khai, qua trang Hoc247 (hoc247.net); bản quyền video thuộc về chủ sở hữu video. Bài giảng tham khảo thêm: VietJack (vietjack.com).</li>
+            <li><b>Hoạt động Wordwall:</b> “Câu hỏi khởi động” và “Đấu trường pH” là hoạt động do giáo viên chia sẻ công khai trên nền tảng Wordwall (wordwall.net); bản quyền thuộc về tác giả của từng hoạt động, học liệu chỉ liên kết tới, không sao chép nội dung.</li>
+            <li><b>Số liệu pH của các mẫu thử:</b> giá trị gần đúng dùng trong dạy học phổ thông (đo bằng giấy pH, máy đo pH ở điều kiện thường), đối chiếu với hoạt động thực hành trong Sách giáo khoa Khoa học tự nhiên 8 và dữ liệu mẫu của mô phỏng PhET; khi đo mẫu thật, kết quả có thể dao động nhẹ tuỳ mẫu và điều kiện đo.</li>
+            <li><b>Khai báo sử dụng trí tuệ nhân tạo:</b> Học liệu có sử dụng công cụ trí tuệ nhân tạo hỗ trợ thiết kế giao diện và lập trình phần thí nghiệm ảo. Toàn bộ nội dung kiến thức, số liệu và câu hỏi đã được nhóm giáo viên rà soát, đối chiếu với sách giáo khoa; nhóm giáo viên chịu trách nhiệm về tính chính xác của học liệu theo quy định tại Công văn số 5158/SGDĐT-GDTrH.</li>
+            <li><b>Hình ảnh, minh họa:</b> toàn bộ hình vẽ dụng cụ thí nghiệm trong trang do học liệu tự thiết kế bằng đồ hoạ vector, không sử dụng hình ảnh có bản quyền của bên thứ ba.</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer>
+        <p><b>Thí nghiệm ảo Acid – Base – Thang pH</b> · Học liệu tương tác và mô phỏng, môn Khoa học tự nhiên lớp 8 · Nhóm giáo viên: Lê Minh Khuê - Nguyễn Thị Sự — Trường THCS Võ Thị Sáu, phường An Biên, thành phố Hải Phòng.</p>
+        <p>Xây dựng theo Công văn số 5158/SGDĐT-GDTrH ngày 15/8/2026 của Sở Giáo dục và Đào tạo Hải Phòng · Phiên bản 1.0, năm học 2026–2027.</p>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= Dữ liệu dùng chung ================= */
+      var UI_COLORS = ["#b71c1c","#da291c","#e86a17","#f08c00","#f2b705","#e6cf10","#a9bd1f","#43a047","#00a087","#0091a8","#1e6fd9","#3f51b5","#6a3ec9","#7b1fa2","#4a148c"];
+      var UI_NAMES = ["đỏ sẫm","đỏ","đỏ cam","cam","vàng cam","vàng","vàng lục","xanh lá","xanh lục","xanh lam lục","xanh dương","chàm","tím","tím","tím sẫm"];
+      function hexRgb(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
+      function colorForPh(ph){
+        ph = Math.max(0, Math.min(14, ph));
+        var lo = Math.floor(ph), hi = Math.ceil(ph), f = ph - lo;
+        if (lo === hi) return UI_COLORS[lo];
+        var a = hexRgb(UI_COLORS[lo]), b = hexRgb(UI_COLORS[hi]);
+        var r = Math.round(a[0]+(b[0]-a[0])*f), g = Math.round(a[1]+(b[1]-a[1])*f), bl = Math.round(a[2]+(b[2]-a[2])*f);
+        return "rgb(" + r + "," + g + "," + bl + ")";
+      }
+      function fmt(v){ return v.toFixed(1).replace(".", ","); }
+      function sup(x){
+        var map = {"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+        return String(x).split("").map(function(c){ return map[c] || c; }).join("");
+      }
+      function envOf(ph){
+        if (ph < 7) return { key: "acid", label: "Môi trường acid" };
+        if (ph > 7) return { key: "base", label: "Môi trường base" };
+        return { key: "neutral", label: "Môi trường trung tính" };
+      }
+      function $(id){ return document.getElementById(id); }
+
+      /* ================= Thang pH (mục Kiến thức) ================= */
+      (function buildScale(){
+        var bar = $("phScaleBar"), i, d;
+        for (i = 0; i <= 14; i++){
+          d = document.createElement("div");
+          d.style.background = UI_COLORS[i];
+          d.textContent = i;
+          bar.appendChild(d);
+        }
+      })();
+
+      /* ================= Tabs các trạm ================= */
+      var tabBtns = document.querySelectorAll(".tab-btn[data-tab]");
+      tabBtns.forEach(function(btn){
+        btn.addEventListener("click", function(){
+          tabBtns.forEach(function(b){ b.setAttribute("aria-selected", "false"); });
+          btn.setAttribute("aria-selected", "true");
+          document.querySelectorAll(".lab-panel").forEach(function(p){ p.classList.remove("active"); });
+          $("panel-" + btn.getAttribute("data-tab")).classList.add("active");
+        });
+      });
+
+      /* ================= TRẠM 1 ================= */
+      var SAMPLES = [
+        { id: "hcl",     name: "Dung dịch HCl loãng",   note: "acid, phòng thí nghiệm",   ph: 1,  tint: "#f2f6f6" },
+        { id: "chanh",   name: "Nước chanh",            note: "chứa acid citric",          ph: 2,  tint: "#f7f2c4" },
+        { id: "giam",    name: "Giấm ăn",               note: "chứa acetic acid ≈ 5%",     ph: 3,  tint: "#f5f1de" },
+        { id: "cachua",  name: "Nước ép cà chua",       note: "",                          ph: 4,  tint: "#f6d7c3" },
+        { id: "caphe",   name: "Cà phê đen",            note: "",                          ph: 5,  tint: "#e6d4bc" },
+        { id: "sua",     name: "Sữa tươi",              note: "",                          ph: 6,  tint: "#fbfaf0" },
+        { id: "nuoc",    name: "Nước tinh khiết",       note: "nước cất, nước lọc",        ph: 7,  tint: "#eef6f8" },
+        { id: "baking",  name: "Dung dịch baking soda", note: "NaHCO₃ loãng",              ph: 8,  tint: "#eef4ee" },
+        { id: "xaphong", name: "Nước xà phòng",         note: "",                          ph: 10, tint: "#e7eff8" },
+        { id: "voi",     name: "Nước vôi trong",        note: "Ca(OH)₂",                   ph: 12, tint: "#f1f5f1" },
+        { id: "naoh",    name: "Dung dịch NaOH loãng",  note: "base, phòng thí nghiệm",    ph: 13, tint: "#f2f6f6" }
+      ];
+      var records = {};   // id -> {ph, quy, phen, uni}
+      var current = null, busy1 = false;
+
+      function buildSamples(){
+        var grid = $("sampleGrid");
+        SAMPLES.forEach(function(s){
+          var b = document.createElement("button");
+          b.className = "sample-btn";
+          b.setAttribute("aria-pressed", "false");
+          b.dataset.id = s.id;
+          b.innerHTML = s.name + (s.note ? "<small>" + s.note + "</small>" : "");
+          b.addEventListener("click", function(){ selectSample(s.id); });
+          grid.appendChild(b);
+        });
+      }
+      function buildObs(){
+        var tb = $("obsBody");
+        SAMPLES.forEach(function(s){
+          var tr = document.createElement("tr");
+          tr.innerHTML = "<td><b>" + s.name + "</b></td>" +
+            "<td id='obs-ph-" + s.id + "' class='empty'>—</td>" +
+            "<td id='obs-quy-" + s.id + "' class='empty'>—</td>" +
+            "<td id='obs-phen-" + s.id + "' class='empty'>—</td>" +
+            "<td id='obs-kl-" + s.id + "' class='empty'>—</td>";
+          tb.appendChild(tr);
+        });
+      }
+      function setCell(id, text){
+        var c = $(id);
+        if (!c) return;
+        c.textContent = text;
+        c.classList.remove("empty"); c.classList.add("done");
+      }
+      function updateObsProgress(){
+        var n = SAMPLES.filter(function(s){ return records[s.id]; }).length;
+        $("obsProgress").textContent = "Đã ghi nhận: " + n + " / " + SAMPLES.length + " mẫu thử";
+      }
+      function refreshReadout(){
+        var s = current, r = records[s.id] || {};
+        $("phVal1").textContent = r.ph ? r.ph : "—";
+        $("resQuy").textContent = r.quyText || "Chưa thử";
+        $("resPhen").textContent = r.phenText || "Chưa thử";
+        $("resUni").textContent = r.uniText || "Chưa thử";
+        var badge = $("badge1");
+        if (r.quy || r.phen || r.uni || r.ph){
+          var env = envOf(s.ph);
+          badge.style.display = "inline-block";
+          badge.className = "badge-env " + env.key;
+          badge.textContent = env.label;
+          $("concl1").textContent = "Kết luận: “" + s.name + "” thuộc " + env.label.toLowerCase() +
+            (s.ph === 7 ? " (pH = 7)." : " (pH ≈ " + s.ph + ").");
+          setCell("obs-kl-" + s.id, env.label.replace("Môi trường ", ""));
+        } else {
+          badge.style.display = "none";
+          $("concl1").textContent = "Hãy chọn một mẫu thử rồi thực hiện phép thử để kết luận môi trường của mẫu.";
+        }
+      }
+      function selectSample(id){
+        if (busy1) return;
+        current = SAMPLES.filter(function(s){ return s.id === id; })[0];
+        document.querySelectorAll(".sample-btn").forEach(function(b){
+          b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false");
+        });
+        $("stageLabel1").textContent = "Cốc đựng: " + current.name;
+        var liq = $("liq1");
+        liq.setAttribute("fill", current.tint);
+        var strip = $("strip1");
+        strip.style.transform = "translateY(0px)";
+        strip.setAttribute("fill", "#7d4fa6");
+        $("probe1").style.transform = "translateY(-58px)";
+        refreshReadout();
+      }
+      function ensureRecord(){
+        if (!records[current.id]) records[current.id] = {};
+        return records[current.id];
+      }
+      function doTest(kind){
+        if (busy1 || !current) return;
+        busy1 = true;
+        var btns = document.querySelectorAll(".test-btn");
+        btns.forEach(function(b){ b.disabled = true; });
+        var s = current, r = ensureRecord(), env = envOf(s.ph);
+        function finish(){
+          btns.forEach(function(b){ b.disabled = false; });
+          busy1 = false;
+          refreshReadout(); updateObsProgress();
+        }
+        if (kind === "meter"){
+          var probe = $("probe1");
+          probe.style.transform = "translateY(4px)";
+          setTimeout(function(){
+            r.ph = fmt(s.ph); r.phNum = s.ph;
+            setCell("obs-ph-" + s.id, s.ph);
+            $("phVal1").textContent = r.ph;
+            setTimeout(function(){ probe.style.transform = "translateY(-58px)"; finish(); }, 500);
+          }, 600);
+        } else if (kind === "litmus"){
+          var strip = $("strip1");
+          strip.style.transform = "translateY(90px)";
+          setTimeout(function(){
+            var col = env.key === "acid" ? "#d63a2a" : (env.key === "base" ? "#2057c9" : "#7d4fa6");
+            strip.setAttribute("fill", col);
+            r.quy = env.key === "acid" ? "Đỏ" : (env.key === "base" ? "Xanh" : "Không đổi (tím)");
+            r.quyText = env.key === "acid" ? "Quỳ tím chuyển sang màu đỏ." :
+                         env.key === "base" ? "Quỳ tím chuyển sang màu xanh." :
+                         "Quỳ tím không đổi màu (vẫn tím).";
+            setCell("obs-quy-" + s.id, r.quy);
+            finish();
+          }, 650);
+        } else if (kind === "phenol" || kind === "universal"){
+          var dropper = $("dropper1"), drop = $("drop1");
+          var isPhen = kind === "phenol";
+          var pink = s.ph >= 9;
+          drop.setAttribute("fill", isPhen ? "#ef6ea4" : colorForPh(s.ph));
+          dropper.style.opacity = "1";
+          drop.classList.remove("falling"); drop.getBoundingClientRect();
+          drop.classList.add("falling");
+          setTimeout(function(){
+            dropper.style.opacity = "0";
+            if (isPhen){
+              r.phen = pink ? "Hồng" : "Không màu";
+              r.phenText = pink ? "Dung dịch chuyển sang màu hồng." : "Dung dịch vẫn không màu.";
+              if (pink) $("liq1").setAttribute("fill", "#f6a8c6");
+              setCell("obs-phen-" + s.id, r.phen);
+            } else {
+              r.uni = "pH ≈ " + s.ph;
+              r.uniText = "Chỉ thị chuyển sang màu " + UI_NAMES[s.ph] + " — so bảng màu chuẩn: pH ≈ " + s.ph + ".";
+              $("liq1").setAttribute("fill", colorForPh(s.ph));
+              if (!r.ph){ r.ph = "≈ " + s.ph; setCell("obs-ph-" + s.id, "≈ " + s.ph); }
+            }
+            finish();
+          }, 600);
+        }
+      }
+      document.querySelectorAll(".test-btn").forEach(function(b){
+        b.addEventListener("click", function(){ doTest(b.dataset.test); });
+      });
+
+      /* ================= TRẠM 2 ================= */
+      var state2 = { solute: "acid", steps: 0 };
+      function ph2(){
+        return state2.solute === "acid" ? Math.min(1 + state2.steps, 7) : Math.max(13 - state2.steps, 7);
+      }
+      function render2(){
+        var ph = ph2(), env = envOf(ph);
+        $("phVal2").textContent = fmt(ph);
+        var badge = $("badge2");
+        badge.className = "badge-env " + env.key;
+        badge.textContent = env.label;
+        $("steps2").textContent = state2.steps + " lần";
+        if (state2.solute === "acid"){
+          $("concLabel2").textContent = "Nồng độ ion H⁺";
+          $("conc2").textContent = "10" + sup(-ph) + " mol/L";
+        } else {
+          $("concLabel2").textContent = "Nồng độ ion OH⁻";
+          $("conc2").textContent = "10" + sup(-(14 - ph)) + " mol/L";
+        }
+        $("liq2").setAttribute("fill", colorForPh(ph));
+        $("liqG2").style.transform = "scaleY(" + (0.8 + state2.steps * 0.033) + ")";
+        $("btnDilute").disabled = ph === 7;
+        if (ph === 7){
+          $("note2").textContent = "Dung dịch đã gần như trung tính (pH = 7). Pha loãng thêm bao nhiêu lần nữa, pH vẫn chỉ ≈ 7 — không thể pha loãng một acid thành base, hay một base thành acid.";
+        } else if (state2.solute === "acid"){
+          $("note2").textContent = "Mỗi lần pha loãng 10 lần, nồng độ ion H⁺ giảm 10 lần nên pH tăng thêm 1, tiến dần về 7.";
+        } else {
+          $("note2").textContent = "Mỗi lần pha loãng 10 lần, nồng độ ion OH⁻ giảm 10 lần nên pH giảm thêm 1, tiến dần về 7.";
+        }
+      }
+      function reset2(){
+        state2.steps = 0;
+        var name = state2.solute === "acid" ? "dung dịch HCl 0,1 mol/L, pH = 1" : "dung dịch NaOH 0,1 mol/L, pH = 13";
+        $("log2").innerHTML = "<li>Ban đầu: 100 mL " + name + ".</li>";
+        $("stageLabel2").textContent = (state2.solute === "acid" ? "Dung dịch HCl loãng" : "Dung dịch NaOH loãng") + " — có chỉ thị vạn năng";
+        $("btnAcid2").setAttribute("aria-selected", state2.solute === "acid" ? "true" : "false");
+        $("btnBase2").setAttribute("aria-selected", state2.solute === "base" ? "true" : "false");
+        render2();
+      }
+      $("btnAcid2").addEventListener("click", function(){ state2.solute = "acid"; reset2(); });
+      $("btnBase2").addEventListener("click", function(){ state2.solute = "base"; reset2(); });
+      $("btnReset2").addEventListener("click", reset2);
+      $("btnDilute").addEventListener("click", function(){
+        if (ph2() === 7) return;
+        state2.steps++;
+        var li = document.createElement("li");
+        li.textContent = "Lần " + state2.steps + ": thêm nước cất, thể tích tăng 10 lần → pH = " + fmt(ph2()) + ".";
+        $("log2").appendChild(li);
+        render2();
+      });
+
+      /* ================= TRẠM 3 ================= */
+      var state3 = { drops: 0 };
+      function ph3(d){ return 1 + 12 / (1 + Math.exp(-(d - 10) / 1.6)); }
+      function buildCurve(){
+        var pts = [], d, x, y;
+        for (d = 0; d <= 20.001; d += 0.5){
+          x = 34 + d * 12.9; y = 168 - ph3(d) * 11.43;
+          pts.push(x.toFixed(1) + "," + y.toFixed(1));
+        }
+        $("curvePath").setAttribute("points", pts.join(" "));
+      }
+      function render3(){
+        var d = state3.drops, ph = ph3(d), env = envOf(Math.round(ph * 10) / 10 === 7 ? 7 : ph);
+        if (ph > 6.9 && ph < 7.1) env = envOf(7);
+        $("phVal3").textContent = fmt(Math.round(ph * 10) / 10);
+        var badge = $("badge3");
+        badge.className = "badge-env " + env.key;
+        badge.textContent = env.label;
+        $("drops3").textContent = d + " giọt";
+        $("phen3").textContent = ph >= 8.2 ? "Chuyển sang màu hồng (NaOH đã dư)" : "Không màu";
+        $("liq3").setAttribute("fill", ph >= 8.2 ? "#f2a0c4" : colorForPh(ph));
+        var dot = $("curveDot");
+        dot.setAttribute("cx", 34 + d * 12.9);
+        dot.setAttribute("cy", 168 - ph * 11.43);
+        $("btnDrop").disabled = d >= 20;
+        if (d === 0) $("msg3").textContent = "Dung dịch đang có tính acid. Hãy nhỏ dần NaOH.";
+        else if (ph < 6.9) $("msg3").textContent = "H⁺ đang bị OH⁻ trung hoà dần, pH tăng chậm. Tiếp tục nhỏ NaOH.";
+        else if (ph <= 7.1) $("msg3").textContent = "Điểm tương đương! Dung dịch vừa trung tính (pH ≈ 7): HCl và NaOH đã phản ứng vừa đủ, tạo thành muối NaCl và nước.";
+        else if (ph < 8.2) $("msg3").textContent = "Đã qua điểm tương đương: dung dịch bắt đầu có tính base, nhưng phenolphtalein chưa chuyển màu.";
+        else $("msg3").textContent = "Phenolphtalein đã chuyển hồng: NaOH đã dư, dung dịch có tính base rõ rệt. Trong thực hành thật, đây là dấu hiệu đã nhỏ quá điểm tương đương.";
+      }
+      $("btnDrop").addEventListener("click", function(){
+        if (state3.drops >= 20) return;
+        var drop = $("drop3");
+        drop.classList.remove("falling"); drop.getBoundingClientRect();
+        drop.classList.add("falling");
+        state3.drops++;
+        setTimeout(render3, 180);
+      });
+      $("btnReset3").addEventListener("click", function(){ state3.drops = 0; render3(); });
+
+      /* ================= QUIZ ================= */
+      var QUIZ = [
+        { q: "Dung dịch có pH = 3 thuộc môi trường nào?", opts: ["Môi trường acid", "Môi trường base", "Môi trường trung tính", "Chưa xác định được"], ans: 0,
+          exp: "Thang pH: pH < 7 là môi trường acid, pH = 7 là trung tính, pH > 7 là môi trường base." },
+        { q: "Nhúng giấy quỳ tím vào dung dịch NaOH, quỳ tím chuyển sang màu nào?", opts: ["Màu đỏ", "Màu xanh", "Màu vàng", "Không đổi màu"], ans: 1,
+          exp: "Dung dịch base (kiềm) làm quỳ tím chuyển sang màu xanh; dung dịch acid làm quỳ tím chuyển sang màu đỏ." },
+        { q: "Nhỏ phenolphtalein vào dung dịch kiềm, dung dịch chuyển sang màu nào?", opts: ["Màu xanh", "Màu đỏ", "Màu hồng", "Vẫn không màu"], ans: 2,
+          exp: "Phenolphtalein không màu trong môi trường acid và trung tính, chuyển sang màu hồng trong môi trường base." },
+        { q: "Khi pha loãng dung dịch acid bằng nước cất, giá trị pH của dung dịch sẽ…", opts: ["Giảm dần về 0", "Tăng dần và tiến về 7", "Vượt qua 7, dung dịch thành base", "Không thay đổi"], ans: 1,
+          exp: "Pha loãng làm nồng độ ion H⁺ giảm nên pH tăng, nhưng chỉ tiến về 7 chứ không vượt qua 7 — đúng như em đã kiểm chứng ở Trạm 2." },
+        { q: "Phản ứng giữa dung dịch acid và dung dịch base tạo thành…", opts: ["Muối và khí hydrogen", "Muối và nước", "Một acid mới và một base mới", "Chỉ có nước"], ans: 1,
+          exp: "Đó là phản ứng trung hoà. Ví dụ: HCl + NaOH → NaCl + H₂O." },
+        { q: "Đất trồng bị chua (pH thấp). Biện pháp cải tạo đất phổ biến là…", opts: ["Tưới thêm nhiều nước mưa", "Bón vôi (Ca(OH)₂, CaO)", "Bón thêm phân có tính acid", "Che phủ đất bằng nilon"], ans: 1,
+          exp: "Vôi là base, trung hoà bớt acid trong đất, nâng pH của đất lên mức phù hợp cho cây trồng." },
+        { q: "Dịch vị trong dạ dày người chứa acid nào và có pH khoảng bao nhiêu?", opts: ["Acetic acid, pH ≈ 5", "Hydrochloric acid, pH ≈ 2", "Sulfuric acid, pH ≈ 7", "Citric acid, pH ≈ 9"], ans: 1,
+          exp: "Dạ dày tiết hydrochloric acid (HCl) với pH khoảng 1,5 – 2 để tiêu hoá thức ăn và diệt khuẩn; thừa acid dạ dày gây đau, loét." },
+        { q: "Để xác định gần đúng giá trị pH của một dung dịch, ta dùng…", opts: ["Giấy quỳ tím", "Nhiệt kế", "Giấy pH, so màu với bảng màu chuẩn", "Cân điện tử"], ans: 2,
+          exp: "Giấy quỳ tím chỉ cho biết dung dịch thuộc môi trường acid, base hay trung tính; muốn biết giá trị pH gần đúng cần dùng giấy pH (hoặc máy đo pH)." }
+      ];
+      var quizState = { answered: 0, correct: 0, done: {} };
+      function renderQuiz(){
+        var box = $("quizBox");
+        box.innerHTML = "";
+        quizState = { answered: 0, correct: 0, done: {} };
+        QUIZ.forEach(function(item, qi){
+          var wrap = document.createElement("div");
+          wrap.className = "quiz-q";
+          var h = document.createElement("h3");
+          h.textContent = "Câu " + (qi + 1) + ". " + item.q;
+          wrap.appendChild(h);
+          var opts = document.createElement("div");
+          opts.className = "quiz-opts";
+          item.opts.forEach(function(text, oi){
+            var b = document.createElement("button");
+            b.className = "quiz-opt";
+            b.textContent = String.fromCharCode(65 + oi) + ". " + text;
+            b.addEventListener("click", function(){ answerQuiz(qi, oi, wrap); });
+            opts.appendChild(b);
+          });
+          wrap.appendChild(opts);
+          var exp = document.createElement("p");
+          exp.className = "quiz-exp";
+          exp.innerHTML = "<b>Giải thích:</b> " + item.exp;
+          wrap.appendChild(exp);
+          box.appendChild(wrap);
+        });
+        updateQuizScore();
+        $("quizFinal").className = "quiz-final";
+        $("quizFinal").textContent = "";
+      }
+      function updateQuizScore(){
+        $("quizScore").textContent = "Đã trả lời: " + quizState.answered + " / " + QUIZ.length + " câu · Đúng: " + quizState.correct + " câu";
+      }
+      function answerQuiz(qi, oi, wrap){
+        if (quizState.done[qi]) return;
+        quizState.done[qi] = true;
+        quizState.answered++;
+        var item = QUIZ[qi];
+        var btns = wrap.querySelectorAll(".quiz-opt");
+        btns.forEach(function(b, bi){
+          b.disabled = true;
+          if (bi === item.ans) b.classList.add("correct");
+          else if (bi === oi) b.classList.add("wrong");
+        });
+        if (oi === item.ans) quizState.correct++;
+        wrap.querySelector(".quiz-exp").classList.add("show");
+        updateQuizScore();
+        if (quizState.answered === QUIZ.length){
+          var f = $("quizFinal"), c = quizState.correct;
+          f.className = "quiz-final show";
+          f.textContent = c === QUIZ.length ? "Xuất sắc! Em trả lời đúng cả 8 câu — em đã nắm vững kiến thức về acid, base và thang pH." :
+            c >= 6 ? "Tốt! Em trả lời đúng " + c + "/8 câu. Đọc lại phần giải thích của các câu sai và thử lại các trạm thí nghiệm liên quan nhé." :
+            c >= 4 ? "Em trả lời đúng " + c + "/8 câu. Hãy xem lại mục Kiến thức cốt lõi và làm lại các trạm thí nghiệm, rồi thử sức lần nữa." :
+            "Em trả lời đúng " + c + "/8 câu. Đừng nản — quay lại Trạm 1, 2, 3 thao tác lại từng thí nghiệm, đối chiếu với Kiến thức cốt lõi rồi làm lại bài này nhé.";
+        }
+      }
+      $("btnQuizReset").addEventListener("click", renderQuiz);
+
+      /* ================= Khởi tạo ================= */
+      buildSamples();
+      buildObs();
+      selectSample("nuoc");
+      reset2();
+      buildCurve();
+      render3();
+      renderQuiz();
+    </script>
+  </body>
+</html>
